@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>皮克敏明信片地圖</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f7f4;--card:#fff;--tx:#17302a;--mu:#5d7a71;--pr:#174E40;--pt:#fff;--bd:#d6e3dc;--ac:#e8f2ec}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--card:#18262f;--tx:#e6f0ec;--mu:#93b0a6;--pr:#4fb596;--pt:#06231b;--bd:#27403a;--ac:#1d3a32;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a17;--card:#18262f;--tx:#e6f0ec;--mu:#93b0a6;--pr:#4fb596;--pt:#06231b;--bd:#27403a;--ac:#1d3a32;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{background:#174E40;color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+header small{opacity:.75;font-weight:400;display:block;font-size:12px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:5px 10px;border-radius:99px;font-size:13px;opacity:.8}
+nav a.on{background:rgba(255,255,255,.2);opacity:1}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:var(--card);border:1px solid var(--bd);padding:12px;border-radius:14px}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--pr);color:var(--pt);border:0;border-radius:9px;padding:8px 14px;font-weight:600}
+.btn.ghost{background:var(--ac);color:var(--tx)}
+.top{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px;gap:8px;flex-wrap:wrap}
+.top h2{margin:0;font-size:20px}.top span{color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:130px;display:grid;place-items:center;font-size:44px}
+#aPrev{max-width:100%;max-height:140px;border-radius:9px;margin-top:6px;display:none}
+.body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{margin:0;font-size:15px}
+.tag{align-self:flex-start;font-size:12px;background:var(--ac);padding:2px 9px;border-radius:99px}
+.desc{font-size:13px;color:var(--mu);margin:0}
+.meta{font-size:12px;color:var(--mu)}
+.coord{cursor:pointer;word-break:break-all}.coord:hover{color:var(--pr)}
+.row{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.row a,.row button{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);text-decoration:none}
+.row .liked{background:var(--pr);color:var(--pt);border-color:var(--pr)}
+.pg{display:flex;gap:6px;justify-content:center;margin:20px 0;flex-wrap:wrap}
+.pg button{min-width:36px;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.pg button.on{background:var(--pr);color:var(--pt);border-color:var(--pr)}
+.pg button:disabled{opacity:.4}
+.empty{text-align:center;color:var(--mu);padding:40px}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,420px);background:var(--card);color:var(--tx)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{margin:0 0 10px}.f{margin-bottom:10px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#174E40;color:#fff;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;font-size:13px}
+#toast.show{opacity:1}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 14px rgba(0,0,0,.3);border-radius:99px;padding:12px 18px}
+#ePrev{max-width:100%;max-height:140px;border-radius:9px;margin-top:6px;display:none}
+.pic{overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+#lb{width:min(96vw,900px);padding:12px}#lb img{width:100%;max-height:78vh;object-fit:contain;border-radius:10px;display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍄 皮克敏明信片地圖<small>純點與明信片資料庫</small></h1>
+  <nav><a>純點列表</a><a>純點地圖</a><a>純點統計</a><a class="on">明信片</a><a>關於</a></nav>
+</header>
+<main>
+  <div class="bar">
+    <div><label>🔍 關鍵字（名稱 / 描述）</label><input id="q" placeholder="輸入關鍵字"></div>
+    <div><label>🌏 國家</label><select id="country"><option value="">全部</option></select></div>
+    <div><label>🍄🌸 種類</label><select id="type"><option value="">全部</option><option>🔍 探測</option><option>🍄 菇</option><option>🌸 花</option><option>🙈 隱藏</option></select></div>
+    <div><label>📊 排序</label><select id="sort"><option value="new">最新優先</option><option value="old">最舊優先</option></select></div>
+  </div>
+  <div class="top"><h2>明信片</h2><span id="count"></span></div>
+  <div class="grid" id="grid"></div>
+  <div class="pg" id="pg"></div>
+</main>
+<button class="btn fab" id="addBtn">＋ 新增明信片</button>
+<footer>非官方粉絲作品 · 資料由社群共同維護<br><button class="btn ghost" id="keyBtn" style="margin-top:8px">🔑 編輯金鑰</button></footer>
+
+<dialog id="addD"><h3>新增明信片</h3>
+  <div class="f"><label>名稱 *</label><input id="aName"></div>
+  <div class="f"><label>國家 *</label><input id="aCountry" list="cl" placeholder="例：台灣、日本"></div>
+  <div class="f"><label>種類</label><select id="aType"><option>🍄 菇</option><option>🔍 探測</option><option>🌸 花</option><option>🙈 隱藏</option></select></div>
+  <div class="f"><label>座標 *（緯度, 經度）</label><input id="aCoord" placeholder="25.033964, 121.564468"><button type="button" class="btn ghost" data-loc="#aCoord" style="margin-top:6px">📍 使用目前位置</button></div>
+  <div class="f"><label>📷 明信片圖片（可拍照或選檔）</label><input type="file" id="aImg" accept="image/*"><img id="aPrev" alt="預覽"></div>
+  <div class="f"><label>描述</label><textarea id="aDesc" rows="2"></textarea></div>
+  <div class="f"><label>暱稱</label><input id="aUser" placeholder="熱心皮友"></div>
+  <div class="acts"><button class="btn ghost" data-close>取消</button><button class="btn" id="aOk">送出</button></div>
+</dialog>
+
+<dialog id="editD"><h3>✏️ 編輯明信片</h3>
+  <div class="f"><label>名稱 *</label><input id="eName" maxlength="80"></div>
+  <div class="f"><label>國家 *</label><input id="eCountry" list="cl" maxlength="40"></div>
+  <div class="f"><label>種類</label><select id="eType"><option>🍄 菇</option><option>🌸 花</option><option>🙈 隱藏</option><option>🔍 探測</option></select></div>
+  <div class="f"><label>座標 *（緯度, 經度）</label><input id="eCoord"><button type="button" class="btn ghost" data-loc="#eCoord" style="margin-top:6px">📍 使用目前位置</button></div>
+  <div class="f"><label>描述</label><textarea id="eDesc" rows="2" maxlength="300"></textarea></div>
+  <div class="f"><label>暱稱</label><input id="eUser" maxlength="30"></div>
+  <div class="f"><label>📷 圖片</label><input type="file" id="eFile" accept="image/*"><img id="ePrev" alt="預覽"><button type="button" class="btn ghost" id="eRm" style="margin-top:6px">移除圖片</button></div>
+  <div class="acts"><button class="btn ghost" data-close>取消</button><button class="btn" id="eOk">儲存</button></div>
+</dialog>
+<dialog id="lb"><img id="lbImg" alt=""><div class="meta" id="lbCap" style="margin-top:6px"></div><div class="acts"><button class="btn ghost" data-close>關閉</button></div></dialog>
+<dialog id="keyD"><h3>🔑 編輯金鑰</h3>
+  <p class="meta">這把金鑰代表你新增的明信片的編輯權限，請自行備份，不要分享給別人。</p>
+  <div class="f"><label>我的金鑰</label><input id="keyShow" readonly><button type="button" class="btn ghost" id="keyCopy" style="margin-top:6px">複製</button></div>
+  <div class="f"><label>換裝置？貼上舊金鑰</label><input id="keyIn" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></div>
+  <div class="acts"><button class="btn ghost" data-close>關閉</button><button class="btn" id="keyOk">套用金鑰</button></div>
+</dialog>
+<datalist id="cl"></datalist>
+<input type="file" id="fi" accept="image/*" hidden>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== 設定：換成你自己的 Supabase 專案資料（Project Settings → API） ===== */
+const https://czmnclsvlmngnyvmzwti.supabase.co/rest/v1/="https://YOUR-PROJECT.supabase.co";
+const sb_publishable_OCc6p53oSGdfHW7agY3i9Q_fXXzeeVt="YOUR-ANON-KEY";
+/* ============================================================== */
+const ICON={"菇":"🍄","花":"🌸","隱藏":"🙈","探測":"🔍"},PER=12,BUCKET="postcards";
+const COLS="id,name,type,country,lat,lng,description,nickname,image_url,thumb_url,created_at";
+const $=s=>document.querySelector(s);
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const configured=!SUPABASE_URL.includes("YOUR-PROJECT");
+const sb=configured?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let token=ls.get("pk_token",null);
+if(!token){token=crypto.randomUUID();ls.set("pk_token",token)}
+let mine=new Set(),page=1,rows=[],total=0,imgTarget=null,editId=null,newImg=null,eImg=null,eClear=false,timer=null;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2400)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
+function parseCoord(s){const m=s.match(/(-?\d+(?:\.\d+)?)\s*[,，\s]\s*(-?\d+(?:\.\d+)?)/);if(!m)return null;const a=+m[1],b=+m[2];return Math.abs(a)>90||Math.abs(b)>180?null:[a,b]}
+function shrink(f,max,q){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),"image/jpeg",q)};im.src=r.result};r.readAsDataURL(f)})}
+// 每張圖產生「原圖(960px)」與「縮圖(320px)」兩個檔案
+async function makePair(f){const [full,thumb]=await Promise.all([shrink(f,960,.78),shrink(f,320,.72)]);return{full,thumb}}
+async function uploadPair(p){const id=crypto.randomUUID();
+  const put=async(b,n)=>{const {error}=await sb.storage.from(BUCKET).upload(n,b,{contentType:"image/jpeg"});if(error)throw error;return sb.storage.from(BUCKET).getPublicUrl(n).data.publicUrl};
+  return{image_url:await put(p.full,id+".jpg"),thumb_url:await put(p.thumb,id+"_t.jpg")}}
+function locate(sel){if(!navigator.geolocation)return toast("此瀏覽器不支援定位");navigator.geolocation.getCurrentPosition(p=>{$(sel).value=p.coords.latitude.toFixed(6)+", "+p.coords.longitude.toFixed(6);toast("已取得目前位置")},()=>toast("無法取得位置，請手動輸入"))}
+
+async function loadMine(){const {data}=await sb.rpc("my_postcards",{p_token:token});mine=new Set((data||[]).map(x=>typeof x==="string"?x:Object.values(x)[0]))}
+async function loadCountries(){
+  const {data}=await sb.from("postcards").select("country").limit(5000);
+  const cs=[...new Set((data||[]).map(d=>d.country))].sort(),cur=$("#country").value;
+  $("#country").innerHTML='<option value="">全部</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join("");$("#country").value=cur;
+  $("#cl").innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join("")}
+
+async function load(){
+  if(!configured){$("#grid").innerHTML='<div class="empty" style="grid-column:1/-1">尚未連接資料庫：請在 index.html 最上方填入 SUPABASE_URL 與 SUPABASE_KEY。</div>';return}
+  const q=$("#q").value.trim().replace(/[,()*%\\]/g," ").trim(),c=$("#country").value,t=$("#type").value.replace(/^\S+\s/,""),s=$("#sort").value;
+  let r=sb.from("postcards").select(COLS,{count:"exact"});
+  if(q)r=r.or(`name.ilike.*${q}*,description.ilike.*${q}*`);
+  if(c)r=r.eq("country",c);
+  if(t)r=r.eq("type",t);
+  const {data,count,error}=await r.order("created_at",{ascending:s==="old"}).order("id").range((page-1)*PER,page*PER-1);
+  if(error){toast("載入失敗："+error.message);return}
+  rows=data;total=count||0;render()}
+
+function render(){
+  const pages=Math.max(1,Math.ceil(total/PER));
+  $("#count").textContent=`共 ${total} 張`;
+  $("#grid").innerHTML=rows.length?rows.map(d=>{const h=hue(d.name),src=d.thumb_url||d.image_url;
+    const pic=src?`<div class="pic"><img src="${esc(src)}" alt="${esc(d.name)}" loading="lazy" data-zoom="${d.id}"></div>`
+      :`<div class="pic" style="background:linear-gradient(135deg,hsl(${h} 55% 72%),hsl(${(h+50)%360} 55% 58%))">${ICON[d.type]||"📮"}</div>`;
+    return `<div class="card">${pic}
+    <div class="body"><h3>${esc(d.name)}</h3><span class="tag">${ICON[d.type]||""} ${esc(d.type)}</span>
+    ${d.description?`<p class="desc">${esc(d.description)}</p>`:""}
+    <div class="meta">🌏 ${esc(d.country)}</div>
+    <div class="meta coord" data-c="${d.lat}, ${d.lng}" title="點擊複製座標">📍 ${(+d.lat).toFixed(6)}, ${(+d.lng).toFixed(6)} 📋</div>
+    <div class="meta">📅 ${d.created_at.slice(0,10).replace(/-/g,"/")} 👤 ${esc(d.nickname)}</div>
+    <div class="row"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}">🗺️ 導航</a>
+    ${d.image_url?"":`<button data-img="${d.id}">📷 上傳圖片</button>`}${mine.has(d.id)?`<button data-edit="${d.id}">✏️ 編輯</button>`:""}</div></div></div>`}).join(""):'<div class="empty" style="grid-column:1/-1">找不到符合的明信片</div>';
+  const b=(l,p,on,dis)=>`<button ${on?'class="on"':""} ${dis?"disabled":""} data-p="${p}">${l}</button>`;
+  let h=b("«",1,0,page===1)+b("‹",page-1,0,page===1);
+  for(let p=Math.max(1,page-2);p<=Math.min(pages,page+2);p++)h+=b(p,p,p===page,0);
+  $("#pg").innerHTML=h+b("›",page+1,0,page>=pages)+b("»",pages,0,page>=pages)+`<span class="meta" style="width:100%;text-align:center">第 ${page} / ${pages} 頁，共 ${total} 張</span>`}
+
+["#country","#type","#sort"].forEach(s=>$(s).addEventListener("input",()=>{page=1;load()}));
+$("#q").addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>{page=1;load()},300)});
+
+function showPrev(sel,blobOrUrl){const p=$(sel);if(blobOrUrl){p.src=typeof blobOrUrl==="string"?blobOrUrl:URL.createObjectURL(blobOrUrl);p.style.display="block"}else{p.removeAttribute("src");p.style.display="none"}}
+function openEdit(id){const d=rows.find(x=>x.id===id);if(!d)return;editId=id;eImg=null;eClear=false;
+  $("#eName").value=d.name;$("#eCountry").value=d.country;$("#eType").value=(ICON[d.type]||"")+" "+d.type;
+  $("#eCoord").value=d.lat+", "+d.lng;$("#eDesc").value=d.description;$("#eUser").value=d.nickname;$("#eFile").value="";
+  showPrev("#ePrev",d.thumb_url||d.image_url);$("#editD").showModal()}
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-c],[data-img],[data-edit],[data-zoom],[data-loc],[data-p],[data-close]");if(!t)return;
+  const D=t.dataset;
+  if(D.c){try{navigator.clipboard.writeText(D.c).then(()=>toast("已複製座標"),()=>toast(D.c))}catch(_){toast(D.c)}}
+  else if(D.img){imgTarget=D.img;$("#fi").click()}
+  else if(D.edit)openEdit(D.edit)
+  else if(D.zoom){const d=rows.find(x=>x.id===D.zoom);$("#lbImg").src=d.image_url||d.thumb_url;$("#lbCap").textContent=d.name;$("#lb").showModal()}
+  else if(D.loc)locate(D.loc)
+  else if(D.p){page=+D.p;await load();scrollTo({top:0,behavior:"smooth"})}
+  else if(D.close!==undefined)t.closest("dialog").close()});
+$("#lb").addEventListener("click",e=>{if(e.target.id==="lb")$("#lb").close()});
+
+// 對沒有圖片的明信片補上第一張圖（任何人都可以）
+$("#fi").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!imgTarget)return;
+  try{toast("上傳中…");const u=await uploadPair(await makePair(f));
+    const {data,error}=await sb.rpc("set_image",{p_id:imgTarget,p_token:token,p_url:u.image_url,p_thumb:u.thumb_url});if(error)throw error;
+    if(!data)return toast("這張已經有圖片了，只有投稿者可以更換");await load();toast("圖片已上傳")}
+  catch(_){toast("圖片上傳失敗")}};
+$("#aImg").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{newImg=await makePair(f);showPrev("#aPrev",newImg.thumb)}catch(_){toast("圖片讀取失敗")}};
+$("#eFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{eImg=await makePair(f);eClear=false;showPrev("#ePrev",eImg.thumb)}catch(_){toast("圖片讀取失敗")}};
+$("#eRm").onclick=()=>{eImg=null;eClear=true;$("#eFile").value="";showPrev("#ePrev",null)};
+
+// 投稿者編輯所有資訊
+$("#eOk").onclick=async()=>{
+  const name=$("#eName").value.trim(),country=$("#eCountry").value.trim(),c=parseCoord($("#eCoord").value);
+  if(!name||!country||!c)return toast("請填寫名稱、國家與正確座標");
+  const btn=$("#eOk");btn.disabled=true;
+  try{const {data,error}=await sb.rpc("edit_postcard",{p_id:editId,p_token:token,p_name:name,p_type:$("#eType").value.replace(/^\S+\s/,""),p_country:country,
+      p_lat:c[0],p_lng:c[1],p_desc:$("#eDesc").value.trim(),p_nick:$("#eUser").value.trim()||"熱心皮友"});
+    if(error)throw error;if(!data)return toast("沒有編輯權限（只有投稿者可以編輯）");
+    if(eImg){const u=await uploadPair(eImg);const r=await sb.rpc("set_image",{p_id:editId,p_token:token,p_url:u.image_url,p_thumb:u.thumb_url});if(r.error)throw r.error}
+    else if(eClear){const r=await sb.rpc("set_image",{p_id:editId,p_token:token,p_url:null,p_thumb:null});if(r.error)throw r.error}
+    $("#editD").close();await load();await loadCountries();toast("已儲存")}
+  catch(err){toast("儲存失敗："+(err.message||"請稍後再試"))}finally{btn.disabled=false}};
+
+$("#addBtn").onclick=()=>$("#addD").showModal();
+$("#aOk").onclick=async()=>{
+  const name=$("#aName").value.trim(),country=$("#aCountry").value.trim(),c=parseCoord($("#aCoord").value);
+  if(!name||!country||!c)return toast("請填寫名稱、國家與正確座標");
+  const btn=$("#aOk");btn.disabled=true;
+  try{const u=newImg?await uploadPair(newImg):{image_url:null,thumb_url:null};
+    const {error}=await sb.from("postcards").insert({name,country,type:$("#aType").value.replace(/^\S+\s/,""),lat:c[0],lng:c[1],
+      description:$("#aDesc").value.trim(),nickname:$("#aUser").value.trim()||"熱心皮友",...u,owner_token:token});
+    if(error)throw error;
+    ["#aName","#aCountry","#aCoord","#aDesc","#aUser"].forEach(s=>$(s).value="");newImg=null;showPrev("#aPrev",null);$("#aImg").value="";
+    $("#addD").close();$("#sort").value="new";page=1;await loadMine();await loadCountries();await load();toast("已新增明信片")}
+  catch(err){toast("新增失敗："+(err.message||"請稍後再試"))}finally{btn.disabled=false}};
+
+// 編輯金鑰：換裝置或清除瀏覽器資料後，貼上舊金鑰就能找回編輯權限
+$("#keyBtn").onclick=()=>{$("#keyShow").value=token;$("#keyIn").value="";$("#keyD").showModal()};
+$("#keyCopy").onclick=()=>{try{navigator.clipboard.writeText(token).then(()=>toast("已複製金鑰"))}catch(_){toast("請手動複製")}};
+$("#keyOk").onclick=async()=>{const v=$("#keyIn").value.trim().toLowerCase();
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v))return toast("金鑰格式不正確");
+  token=v;ls.set("pk_token",v);await loadMine();render();$("#keyD").close();toast(`已套用金鑰，可編輯 ${mine.size} 張明信片`)};
+
+if(configured){loadMine().then(render);loadCountries()}
+load();
+</script>
+</body>
+</html>
