@@ -70,7 +70,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
   <div class="bar">
     <div><label>🔍 關鍵字（名稱 / 描述）</label><input id="q" placeholder="輸入關鍵字"></div>
     <div><label>🌏 國家</label><select id="country"><option value="">全部</option></select></div>
-    <div><label>🍄🌸 種類</label><select id="type"><option value="">全部</option><option>🔍 探測</option><option>🍄 菇</option><option>🌸 花</option><option>🙈 隱藏</option></select></div>
+    <div><label>🍄🌸 種類</label><select id="type"><option value="">全部</option><option>🔍 探測</option><option>🍄 菇</option><option>🌸 花</option><option>🎉 活動</option></select></div>
     <div><label>📊 排序</label><select id="sort"><option value="new">最新優先</option><option value="old">最舊優先</option></select></div>
   </div>
   <div class="top"><h2>明信片</h2><span id="count"></span></div>
@@ -83,7 +83,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
 <dialog id="addD"><h3>新增明信片</h3>
   <div class="f"><label>名稱 *</label><input id="aName"></div>
   <div class="f"><label>國家 *</label><input id="aCountry" list="cl" placeholder="例：台灣、日本"></div>
-  <div class="f"><label>種類</label><select id="aType"><option>🍄 菇</option><option>🔍 探測</option><option>🌸 花</option><option>🙈 隱藏</option></select></div>
+  <div class="f"><label>種類</label><select id="aType"><option>🔍 探測</option><option selected>🍄 菇</option><option>🌸 花</option><option>🎉 活動</option></select></div>
   <div class="f"><label>座標 *（緯度, 經度）</label><input id="aCoord" placeholder="25.033964, 121.564468"><button type="button" class="btn ghost" data-loc="#aCoord" style="margin-top:6px">📍 使用目前位置</button></div>
   <div class="f"><label>📷 明信片圖片（可拍照或選檔）</label><input type="file" id="aImg" accept="image/*"><img id="aPrev" alt="預覽"></div>
   <div class="f"><label>描述</label><textarea id="aDesc" rows="2"></textarea></div>
@@ -94,7 +94,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
 <dialog id="editD"><h3>✏️ 編輯明信片</h3>
   <div class="f"><label>名稱 *</label><input id="eName" maxlength="80"></div>
   <div class="f"><label>國家 *</label><input id="eCountry" list="cl" maxlength="40"></div>
-  <div class="f"><label>種類</label><select id="eType"><option>🍄 菇</option><option>🌸 花</option><option>🙈 隱藏</option><option>🔍 探測</option></select></div>
+  <div class="f"><label>種類</label><select id="eType"><option>🔍 探測</option><option>🍄 菇</option><option>🌸 花</option><option>🎉 活動</option></select></div>
   <div class="f"><label>座標 *（緯度, 經度）</label><input id="eCoord"><button type="button" class="btn ghost" data-loc="#eCoord" style="margin-top:6px">📍 使用目前位置</button></div>
   <div class="f"><label>描述</label><textarea id="eDesc" rows="2" maxlength="300"></textarea></div>
   <div class="f"><label>暱稱</label><input id="eUser" maxlength="30"></div>
@@ -120,7 +120,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
 const SUPABASE_URL="https://czmnclsvlmngnyvmzwti.supabase.co";
 const SUPABASE_KEY="sb_publishable_OCc6p53oSGdfHW7agY3i9Q_fXXzeeVt";
 /* ============================================================== */
-const ICON={"菇":"🍄","花":"🌸","隱藏":"🙈","探測":"🔍"},PER=12,BUCKET="postcards";
+const ICON={"菇":"🍄","花":"🌸","活動":"🎉","探測":"🔍"},PER=12,BUCKET="postcards";
 const COLS="id,name,type,country,lat,lng,description,nickname,image_url,thumb_url,created_at";
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
