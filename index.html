@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>皮克敏明信片地圖</title>
+<title>皮克敏旻信片地圖</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f3f7f4;--card:#fff;--tx:#17302a;--mu:#5d7a71;--pr:#174E40;--pt:#fff;--bd:#d6e3dc;--ac:#e8f2ec}
@@ -62,8 +62,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
 </head>
 <body>
 <header>
-  <h1>🍄 皮克敏明信片地圖<small>純點與明信片資料庫</small></h1>
-  <nav><a>純點列表</a><a>純點地圖</a><a>純點統計</a><a class="on">明信片</a><a>關於</a></nav>
+  <h1>🍄 皮克敏旻信片地圖<small>純點與明信片資料庫</small></h1>
 </header>
 <main>
   <div id="admBar"><span>🛠️ 管理員模式：每張卡片都可以編輯、刪除</span><button class="btn ghost" id="admOut2" type="button">登出</button></div>
@@ -71,7 +70,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
     <div><label>🔍 關鍵字（名稱 / 描述）</label><input id="q" placeholder="輸入關鍵字"></div>
     <div><label>🌏 國家</label><select id="country"><option value="">全部</option></select></div>
     <div><label>🍄🌸 種類</label><select id="type"><option value="">全部</option><option>🔍 探測</option><option>🍄 菇</option><option>🌸 花</option><option>🎉 活動</option></select></div>
-    <div><label>📊 排序</label><select id="sort"><option value="new">最新優先</option><option value="old">最舊優先</option></select></div>
+    <div><label>📊 排序</label><select id="sort"><option value="new">最新優先</option><option value="old">最舊優先</option><option value="utc">UTC 時間：東 → 西</option><option value="utcw">UTC 時間：西 → 東</option></select></div>
   </div>
   <div class="top"><h2>明信片</h2><span id="count"></span></div>
   <div class="grid" id="grid"></div>
@@ -121,7 +120,7 @@ const SUPABASE_URL="https://czmnclsvlmngnyvmzwti.supabase.co";
 const SUPABASE_KEY="sb_publishable_OCc6p53oSGdfHW7agY3i9Q_fXXzeeVt";
 /* ============================================================== */
 const ICON={"菇":"🍄","花":"🌸","活動":"🎉","探測":"🔍"},PER=12,BUCKET="postcards";
-const COLS="id,name,type,country,lat,lng,description,nickname,image_url,thumb_url,created_at";
+const COLS="id,name,type,country,lat,lng,description,nickname,image_url,thumb_url,created_at,utc_offset";
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const configured=!SUPABASE_URL.includes("YOUR-PROJECT");
@@ -131,6 +130,7 @@ if(!token){token=crypto.randomUUID();ls.set("pk_token",token)}
 let adminKey=null,mine=new Set(),page=1,rows=[],total=0,imgTarget=null,editId=null,newImg=null,eImg=null,eClear=false,timer=null;
 function toast(t,ms=2600){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),ms)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const utcLabel=o=>{if(o==null)return"UTC";o=+o;const a=Math.abs(o),hh=Math.floor(a),m=Math.round((a-hh)*60);return"UTC"+(o<0?"-":"+")+hh+(m?":"+String(m).padStart(2,"0"):"")};
 function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
 function parseCoord(s){const m=s.match(/(-?\d+(?:\.\d+)?)\s*[,，\s]\s*(-?\d+(?:\.\d+)?)/);if(!m)return null;const a=+m[1],b=+m[2];return Math.abs(a)>90||Math.abs(b)>180?null:[a,b]}
 const msg=e=>e&&e.message?e.message:(typeof e==="string"?e:(JSON.stringify(e)||"未知錯誤"));
@@ -173,7 +173,9 @@ async function load(){
   if(q)r=r.or(`name.ilike.*${q}*,description.ilike.*${q}*`);
   if(c)r=r.eq("country",c);
   if(t)r=r.eq("type",t);
-  const {data,count,error}=await r.order("created_at",{ascending:s==="old"}).order("id").range((page-1)*PER,page*PER-1);
+  if(s==="utc"||s==="utcw"){const asc=s==="utcw";r=r.order("utc_offset",{ascending:asc,nullsFirst:false}).order("lng",{ascending:asc})}
+  else r=r.order("created_at",{ascending:s==="old"});
+  const {data,count,error}=await r.order("id").range((page-1)*PER,page*PER-1);
   if(error){toast("載入失敗："+error.message);return}
   rows=data;total=count||0;render()}
 
@@ -186,7 +188,7 @@ function render(){
     return `<div class="card">${pic}
     <div class="body"><h3>${esc(d.name)}</h3><span class="tag">${ICON[d.type]||""} ${esc(d.type)}</span>
     ${d.description?`<p class="desc">${esc(d.description)}</p>`:""}
-    <div class="meta">🌏 ${esc(d.country)}</div>
+    <div class="meta">🌏 ${esc(d.country)} · 🕒 ${utcLabel(d.utc_offset)}</div>
     <div class="meta coord" data-c="${d.lat}, ${d.lng}" title="點擊複製座標">📍 ${(+d.lat).toFixed(6)}, ${(+d.lng).toFixed(6)} 📋</div>
     <div class="meta">📅 ${d.created_at.slice(0,10).replace(/-/g,"/")} 👤 ${esc(d.nickname)}</div>
     <div class="row"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}">🗺️ 導航</a>
